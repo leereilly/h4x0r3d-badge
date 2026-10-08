@@ -1,0 +1,8 @@
+[      44ms] [ERROR] WebSocket connection to 'ws://localhost:5291/?token=OWDsOK-xmfcd' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:5291/@vite/client:535
+[      57ms] [ERROR] WebSocket connection to 'ws://localhost:5291/?token=OWDsOK-xmfcd' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:5291/@vite/client:535
+[      57ms] [ERROR] [vite] failed to connect to websocket.
+your current setup:
+  (browser) localhost:5291/ <--[HTTP]--> localhost:5291/ (server)
+  (browser) localhost:5291/ <--[WebSocket (failing)]--> localhost:5291/ (server)
+Check out your Vite / network configuration and https://vite.dev/config/server-options.html#server-hmr . @ http://localhost:5291/@vite/client:511
+[     268ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5291/node_modules/.vite/deps/chunk-YCOEJRGR.js?v=7ed8789d:21550

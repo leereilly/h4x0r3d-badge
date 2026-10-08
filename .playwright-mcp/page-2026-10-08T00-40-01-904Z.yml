@@ -1,0 +1,52 @@
+- generic [ref=f1e3]:
+  - navigation "Primary" [ref=f1e4]:
+    - link "H4X0R3D BADGE home" [ref=f1e5] [cursor=pointer]:
+      - /url: https://github.com/leereilly/h4x0r3d-badge
+      - text: H4X0R3D BADGE
+    - generic [ref=f1e6]:
+      - link "About" [ref=f1e7] [cursor=pointer]:
+        - /url: "#about"
+      - link "Hardware" [ref=f1e8] [cursor=pointer]:
+        - /url: "#hardware"
+      - link "GitHub" [ref=f1e9] [cursor=pointer]:
+        - /url: https://github.com/leereilly/h4x0r3d-badge
+      - switch "Switch to light theme" [checked] [ref=f1e10] [cursor=pointer]:
+        - generic [ref=f1e13]: Dark
+  - main [ref=f1e14]:
+    - generic [ref=f1e15]:
+      - paragraph [ref=f1e16]: Hackable Badge / 001
+      - heading "H4X0R3D BADGE" [level=1] [ref=f1e17]
+      - paragraph [ref=f1e18]: A programmable badge. Yours to hack.
+      - generic [ref=f1e19]:
+        - generic [ref=f1e20]:
+          - term [ref=f1e21]: Microcontroller
+          - definition [ref=f1e22]: RP2350
+        - generic [ref=f1e23]:
+          - term [ref=f1e24]: Display
+          - definition [ref=f1e25]: Programmable panel
+        - generic [ref=f1e26]:
+          - term [ref=f1e27]: Input
+          - definition [ref=f1e28]: 5 tactile buttons
+        - generic [ref=f1e29]:
+          - term [ref=f1e30]: Connectivity
+          - definition [ref=f1e31]: USB-C
+        - generic [ref=f1e32]:
+          - term [ref=f1e33]: Form
+          - definition [ref=f1e34]: PCB badge · lanyard
+      - link "View source" [ref=f1e35] [cursor=pointer]:
+        - /url: https://github.com/leereilly/h4x0r3d-badge
+        - text: View source
+        - generic [aria-hidden] [ref=f1e36]: ↗
+    - region "Interactive 3D badge viewer" [ref=f1e37]:
+      - status [ref=f1e41]:
+        - generic [ref=f1e42]:
+          - paragraph [ref=f1e43]: Loading badge
+          - paragraph [ref=f1e45]: 0% · github_hackable_badge.glb
+      - generic:
+        - generic: DRAG TO ROTATE · SCROLL TO ZOOM
+        - button "Reset the camera view" [ref=f1e46] [cursor=pointer]: RESET
+      - paragraph [ref=f1e49]: Use a pointer or touch to rotate the 3D badge. Scroll or pinch to zoom. Use the reset button to return the camera to its starting position.
+  - contentinfo [ref=f1e50]:
+    - generic [ref=f1e51]: H4X0R3D BADGE · Interactive hardware showcase
+    - link "github.com/leereilly/h4x0r3d-badge" [ref=f1e52] [cursor=pointer]:
+      - /url: https://github.com/leereilly/h4x0r3d-badge

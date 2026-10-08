@@ -1,5 +1,5 @@
 import { Suspense, forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -16,15 +16,18 @@ export interface ExperienceHandle {
 interface ExperienceProps {
   reducedMotion: boolean;
   theme: Theme;
+  onAudioStatus: (message: string) => void;
 }
 
 /** Base yaw that presents the display/front face to the camera. */
-const BASE_YAW = Math.PI;
+const BASE_YAW = 0;
 /** Starting yaw offset for the intro settle. */
 const INTRO_OFFSET = 0.6;
 
 /** Shared, render-loop-friendly interaction timestamp (ms). */
 const lastInteraction = { value: 0 };
+const resetRequest = { value: 0 };
+const frontQuaternion = new THREE.Quaternion();
 
 /**
  * Rotating badge rig. Plays a brief intro that settles onto the front face,
@@ -32,9 +35,12 @@ const lastInteraction = { value: 0 };
  * resumes after a quiet period. Reduced motion snaps to the front face and
  * disables all automatic motion while leaving manual rotation intact.
  */
-function BadgeRig({ reducedMotion, theme }: { reducedMotion: boolean; theme: Theme }) {
+function BadgeRig({ reducedMotion, theme, onAudioStatus }: ExperienceProps) {
   const group = useRef<THREE.Group>(null);
   const introDone = useRef(false);
+  const resetSeen = useRef(resetRequest.value);
+  const resetting = useRef(false);
+  const { gl } = useThree();
 
   useEffect(() => {
     lastInteraction.value = performance.now();
@@ -51,7 +57,23 @@ function BadgeRig({ reducedMotion, theme }: { reducedMotion: boolean; theme: The
 
   useFrame((_, delta) => {
     const g = group.current;
-    if (!g || reducedMotion) return;
+    if (!g) return;
+    if (resetSeen.current !== resetRequest.value) {
+      resetSeen.current = resetRequest.value;
+      introDone.current = true;
+      resetting.current = true;
+    }
+    if (resetting.current) {
+      g.quaternion.slerp(frontQuaternion, reducedMotion ? 1 : 1 - Math.exp(-delta * 7));
+      if (g.quaternion.angleTo(frontQuaternion) < 0.001) {
+        g.quaternion.copy(frontQuaternion);
+        resetting.current = false;
+        lastInteraction.value = performance.now();
+      }
+      return;
+    }
+    if (reducedMotion) return;
+    if (document.activeElement === gl.domElement) lastInteraction.value = performance.now();
 
     if (!introDone.current) {
       // Exponential ease toward the base yaw (precise, non-bouncy).
@@ -75,10 +97,57 @@ function BadgeRig({ reducedMotion, theme }: { reducedMotion: boolean; theme: The
     <group ref={group}>
       <group scale={BADGE_SCALE}>
         <BadgeModel envMapIntensity={SCENE_THEMES[theme].envMapIntensity} />
-        <BadgeScreen reducedMotion={reducedMotion} />
+        <BadgeScreen onAudioStatus={onAudioStatus} />
       </group>
     </group>
   );
+}
+
+function CameraReset({ controls, reducedMotion }: {
+  controls: React.RefObject<OrbitControlsImpl>; reducedMotion: boolean;
+}) {
+  const { camera, gl } = useThree();
+  const seen = useRef(resetRequest.value);
+  const moving = useRef(false);
+  const destination = useRef(new THREE.Vector3(0, 0.5, 26));
+  const target = useRef(new THREE.Vector3());
+  useEffect(() => {
+    const reset = () => { resetRequest.value++; lastInteraction.value = performance.now(); };
+    gl.domElement.addEventListener("dblclick", reset);
+    return () => gl.domElement.removeEventListener("dblclick", reset);
+  }, [gl]);
+  useFrame((_, delta) => {
+    const orbit = controls.current;
+    if (!orbit) return;
+    if (seen.current !== resetRequest.value) {
+      seen.current = resetRequest.value;
+      const position = camera.position.clone(), previousTarget = orbit.target.clone();
+      orbit.enableDamping = false;
+      orbit.reset();
+      destination.current.copy(camera.position);
+      target.current.copy(orbit.target);
+      camera.position.copy(position);
+      orbit.target.copy(previousTarget);
+      orbit.update();
+      orbit.enabled = false;
+      moving.current = true;
+    }
+    if (!moving.current) return;
+    const factor = reducedMotion ? 1 : 1 - Math.exp(-delta * 7);
+    camera.position.lerp(destination.current, factor);
+    orbit.target.lerp(target.current, factor);
+    orbit.update();
+    if (camera.position.distanceTo(destination.current) < 0.005) {
+      camera.position.copy(destination.current);
+      orbit.target.copy(target.current);
+      orbit.update();
+      orbit.enableDamping = true;
+      orbit.enabled = true;
+      moving.current = false;
+      lastInteraction.value = performance.now();
+    }
+  });
+  return null;
 }
 
 function Lighting({ t }: { t: SceneTheme }) {
@@ -151,14 +220,14 @@ function StudioEnvironment({ t }: { t: SceneTheme }) {
 }
 
 export const Experience = forwardRef<ExperienceHandle, ExperienceProps>(
-  function Experience({ reducedMotion, theme }, ref) {
+  function Experience({ reducedMotion, theme, onAudioStatus }, ref) {
     const controls = useRef<OrbitControlsImpl>(null);
     const t = SCENE_THEMES[theme];
 
     useImperativeHandle(ref, () => ({
       resetView: () => {
         lastInteraction.value = performance.now();
-        controls.current?.reset();
+        resetRequest.value++;
       },
     }));
 
@@ -178,7 +247,7 @@ export const Experience = forwardRef<ExperienceHandle, ExperienceProps>(
         <Lighting t={t} />
 
         <Suspense fallback={null}>
-          <BadgeRig reducedMotion={reducedMotion} theme={theme} />
+          <BadgeRig reducedMotion={reducedMotion} theme={theme} onAudioStatus={onAudioStatus} />
           <StudioEnvironment key={theme} t={t} />
         </Suspense>
 
@@ -215,6 +284,7 @@ export const Experience = forwardRef<ExperienceHandle, ExperienceProps>(
             lastInteraction.value = performance.now();
           }}
         />
+        <CameraReset controls={controls} reducedMotion={reducedMotion} />
       </Canvas>
     );
   },

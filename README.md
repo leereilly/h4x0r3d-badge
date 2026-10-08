@@ -1,0 +1,138 @@
+# H4X0R3D badge / DOOM
+
+The existing React / R3F badge now runs the original DOOM engine locally on its
+physical display. No iframe, streaming service, movie, or replacement game data.
+The original 320×200 indexed image is expanded into one reusable, nearest-filtered
+sRGB texture and displayed at its intended **4:3** aspect ratio, with black
+sidebars inside the original bezel. The rest of the model and studio are unchanged.
+The sidebars are separate, non-overlapping geometry: a nearly coplanar full black
+backing plane caused depth-buffer blocks when rotating the miniature badge and
+has been removed. Depth testing / bezel occlusion remain enabled.
+
+## Run and play
+
+```sh
+npm install
+npm run dev
+# or: npm run build && npm run preview
+npm test
+npm run typecheck
+```
+
+Browser regression functions are in `scripts/validate-doom-{browser,depth,presentation,failures}.js`.
+Run them with Playwright's `browser_run_code` using the file path after starting
+the preview server on port 4173. The failures suite additionally uses Vite dev
+on 5183 and a static deployment rooted at `/badge/` on 4174. Inspection hooks
+are injected only into isolated test contexts; the app exposes no mutable engine
+global. Screenshots are written to the existing `.playwright-mcp/` evidence folder.
+The hidden-document listener is simulated in headless Chromium (which keeps
+its documents visible), rather than claiming an actual background-tab transition.
+
+Click the badge to focus the keyboard and enable sound. The original title /
+attract sequence starts automatically. **Escape → New Game → Knee-Deep in the
+Dead → difficulty** starts E1M1. Loading, errors and retry instructions appear
+on the physical screen. Click the badge to retry a failed game load.
+
+| Keys | Action |
+| --- | --- |
+| W / Up, S / Down | Forward, backward |
+| A, D | Strafe left, right |
+| Left, Right | Turn |
+| Either Shift | Run |
+| Space / either Control | Fire |
+| E | Use / open doors |
+| 1–7 | Select weapons you actually own |
+| Escape, Enter, arrows | Original menus |
+| Tab | Automap |
+| − / + | Original view size |
+
+Pointer / trackpad dragging still rotates the badge, scrolling / pinching still
+zooms; **double-click** or RESET smoothly restores the front and camera without
+restarting DOOM. There is no game mouse input or pointer lock. Click outside the
+viewer to return keyboard control to the page (Tab is the game's automap while
+focused). Blur, focus loss and hidden tabs release keys; hidden tabs pause the
+35 Hz engine and audio without accumulating elapsed simulation time. Reduced
+motion disables badge animation, not game simulation. Sound requires a user
+gesture and **HTTPS or localhost** for the local OPL AudioWorklet.
+
+## Deployment and local assets
+
+Vite's relative base supports subdirectory deployment. Publish the **whole**
+`dist/`, including `doom/`, not just the JS bundle. Runtime fetches are same-origin:
+`DOOM1.WAD`, `wasmdoom.wasm`, `wasmdoom.music.wasm`, the worklet and original model.
+No external game host is required. Keep the distribution, source and notices
+downloadable alongside the game. Asset recreation, requiring Python 3:
+
+```sh
+python3 scripts/prepare-doom-assets.py
+```
+
+The script verifies SHA-256 of both release binaries and the original distribution,
+then extracts the WAD without executing its DOS installer. It also acquires the
+corresponding source, excluding unrelated WADs, and the historical legal notice.
+Generated files are bundled so normal builds do **not** access the Internet.
+
+## Copyright and redistribution — read before publishing
+
+**DOOM game data is not GPL or public domain.** `public/doom/DOOM1.WAD` is the
+unmodified original shareware 1.9 WAD, 4,196,020 bytes, MD5
+`f0cefca49926d00903cf57551d901abe`. It comes from the complete unmodified
+[`doom19s.zip`](https://ftp.fu-berlin.de/pc/games/idgames/idstuff/doom/doom19s.zip),
+preserved at `public/doom/doom19s.zip`, SHA-256
+`cacf0142b31ca1af00796b4a0339e07992ac5f21bc3f81e7532fe1b5e1b486e6`.
+DOOM / artwork / music / sound are © id Software. No registered or commercial
+episodes are included.
+
+`public/doom/SHAREWARE-NOTICE.txt` reproduces the original limited-use agreement
+and John Carmack's clarification that the shareware WAD is freely distributable,
+from Debian's historical `doom-wad-shareware 1.9.fixed-2` copyright file:
+[archived source patch](https://archive.debian.org/debian/pool/non-free/d/doom-wad-shareware/doom-wad-shareware_1.9.fixed-2.diff.gz).
+The original distribution does not contain a `LICENSE.DOC`; this notice is not
+an invented license or a grant of unrestricted commercial rights. The agreement
+prohibits modifying / deriving game assets and charging or receiving consideration
+for receipt or use without id's prior written consent. This integration is intended
+for **free access**. Paid / restricted / otherwise incompatible deployments need
+the operator's lawful arrangement or id's consent; consult the actual terms.
+The WAD is kept legally separate from the GPL engine.
+
+**Engine and audio host:** [wasmdoom v0.0.2](https://github.com/theMagicalKarp/wasmdoom/releases/tag/v0.0.2),
+source commit `3edb40afadefe6b2d2955e02fa83b74f1b89bc7f`, derived from id's
+original DOOM source, GPL-2.0-or-later. The OPL synthesizer's notices are in
+`src/music/opl/LICENSE` inside the source archive. Original notices are retained
+in the vendored ABI files; our audio host / worklet adaptations remain GPL.
+`public/doom/GPL-2.0.txt` and `public/doom/wasmdoom-source.zip` supply the license
+and complete corresponding upstream engine / music / host source and build recipes
+(unrelated game data excluded). Our modified host source is `src/doom/` and
+`src/three/DoomScreen.ts`; distribute this repository's corresponding integration
+source with modified host bundles under GPL-2.0-or-later as well.
+`npm run build` automatically packages the complete modified host, configuration,
+tests, scripts and this README into `public/doom/integration-source.tar`, also
+published in `dist/doom/`. Keep that archive alongside the binaries.
+
+Pinned release SHA-256:
+
+* Engine: `caa3d9152830738325d0b0b2b1448c4cef25edeed1e3a5f979f6c7bbfada1683`
+* Music: `09f1c044366c65fb3981906854951b5efb076018274d7589fe4edbf6d67de338`
+
+No Freedoom assets are used or redistributed by this integration.
+
+## Validation and known limitations
+
+The automated tests instantiate the **real bundled engine** and original WAD,
+enter E1M1 via menus, exercise movement / strafing / weapons / firing and synthesize
+nonzero original MUS / GENMIDI music. Browser validation covers original title,
+E1M1, door opening, walking / running / strafing / turning, ammo consumption,
+owned weapon selection, nonzero local OPL music and decoded SFX, focus / blur
+release, hidden-listener pause, independent 35 Hz timing, high DPI, backside
+occlusion, smooth camera / rig reset, unchanged-frame upload avoidance, local
+subdirectory deployment, resource errors / retry and StrictMode / disposal.
+The depth regression compares bright native framebuffer samples against projected
+WebGL pixels at nine yaw / pitch combinations (including ±80° yaw and ±40° pitch)
+to catch the previously reported black rectangles.
+
+Sound is authenticated through real browser audio-buffer energy and worklet
+output, not a claim of human listening. Real Safari / Firefox / mobile-device
+QA is not yet performed. Native shareware title / attract demos and unavailable
+weapons behave as in DOOM. Save slots are session-memory only, not persisted
+across reloads. Existing Vite large-bundle warnings and dependency audit findings
+are not resolved by this game integration.

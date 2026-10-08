@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Experience, type ExperienceHandle } from "./components/Experience";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LoadingOverlay } from "./components/LoadingOverlay";
@@ -21,6 +21,7 @@ export default function App() {
   const reducedMotion = usePrefersReducedMotion();
   const { theme, toggle } = useTheme();
   const experience = useRef<ExperienceHandle>(null);
+  const [audioStatus, setAudioStatus] = useState("");
 
   return (
     <div className="app">
@@ -63,13 +64,15 @@ export default function App() {
 
         <section className="stage" aria-label="Interactive 3D badge viewer">
           <ErrorBoundary fallback={(reset) => <SceneError onRetry={reset} />}>
-            <Experience ref={experience} reducedMotion={reducedMotion} theme={theme} />
+            <Experience ref={experience} reducedMotion={reducedMotion} theme={theme} onAudioStatus={setAudioStatus} />
           </ErrorBoundary>
 
           <LoadingOverlay />
 
           <div className="controls">
-            <span className="controls__hint">DRAG TO ROTATE&nbsp;&nbsp;·&nbsp;&nbsp;SCROLL TO ZOOM</span>
+            <span className="controls__hint" role="status">
+              {audioStatus || "CLICK TO PLAY · DRAG TO ROTATE · DOUBLE-CLICK TO RESET"}
+            </span>
             <button
               type="button"
               className="controls__reset"
@@ -93,6 +96,10 @@ export default function App() {
           <p className="sr-only">
             Use a pointer or touch to rotate the 3D badge. Scroll or pinch to zoom. Use the
             reset button to return the camera to its starting position.
+            Click the badge for DOOM keyboard focus and sound. Escape opens the original menu.
+            W/S or up/down move, A/D strafe, left/right turn, Shift runs, Space or Control fires,
+            E opens doors, 1–7 select owned weapons, and Tab opens the automap.
+            Tab is captured while playing; click outside the viewer to return to the page.
           </p>
         </section>
       </main>

@@ -1,55 +1,40 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { ProgrammableScreen } from "../three/ProgrammableScreen";
-import { createPlaceholderRenderer } from "../three/placeholderScreen";
+import { DoomScreen } from "../three/DoomScreen";
 import { computeScreenPlacement } from "../constants/badge";
 
-interface BadgeScreenProps {
-  reducedMotion: boolean;
-}
-
-/**
- * The dynamic programmable display. A single reusable {@link ProgrammableScreen}
- * drives a THREE.CanvasTexture mapped onto a plane positioned inside the badge
- * bezel. Swapping the renderer (future content prompts) updates it live.
- */
-export function BadgeScreen({ reducedMotion }: BadgeScreenProps) {
+export function BadgeScreen({ onAudioStatus }: { onAudioStatus: (message: string) => void }) {
   const placement = useMemo(() => computeScreenPlacement(), []);
-
-  const screen = useMemo(() => {
-    const instance = new ProgrammableScreen({
-      width: 1024,
-      height: Math.round(1024 / computeScreenPlacement().aspect),
-      static: false,
-      renderer: createPlaceholderRenderer({ label: "H4X0R3D", status: "READY" }),
-    });
-    return instance;
-  }, []);
+  const gameWidth = placement.height * 4 / 3;
+  const sidebarWidth = (placement.width - gameWidth) / 2;
+  const material = useRef<THREE.MeshBasicMaterial>(null);
+  const { gl } = useThree();
 
   useEffect(() => {
-    screen.setStatic(reducedMotion);
-    if (!reducedMotion) screen.start();
+    const screen = new DoomScreen(gl.domElement, onAudioStatus);
+    const target = material.current!;
+    target.map = screen.texture;
+    target.needsUpdate = true;
     return () => {
-      screen.stop();
+      target.map = null;
+      screen.dispose();
     };
-  }, [screen, reducedMotion]);
-
-  useEffect(() => {
-    return () => screen.dispose();
-  }, [screen]);
+  }, [gl, onAudioStatus]);
 
   return (
-    <mesh position={placement.position}>
-      <planeGeometry args={[placement.width, placement.height]} />
-      <meshStandardMaterial
-        map={screen.texture}
-        emissive={new THREE.Color(0x3fb950)}
-        emissiveMap={screen.texture}
-        emissiveIntensity={0.65}
-        toneMapped={false}
-        roughness={0.32}
-        metalness={0.05}
-      />
-    </mesh>
+    <group position={placement.position}>
+      {/* Non-overlapping sidebars: a full backing plane z-fights at badge scale. */}
+      {[-1, 1].map(side => (
+        <mesh key={side} position={[side * (gameWidth + sidebarWidth) / 2, 0, 0]}>
+          <planeGeometry args={[sidebarWidth, placement.height]} />
+          <meshBasicMaterial color="black" toneMapped={false} side={THREE.FrontSide} />
+        </mesh>
+      ))}
+      <mesh>
+        <planeGeometry args={[gameWidth, placement.height]} />
+        <meshBasicMaterial ref={material} color="white" toneMapped={false} side={THREE.FrontSide} />
+      </mesh>
+    </group>
   );
 }
