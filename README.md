@@ -57,6 +57,22 @@ focused). Blur, focus loss and hidden tabs release keys; hidden tabs pause the
 motion disables badge animation, not game simulation. Sound requires a user
 gesture and **HTTPS or localhost** for the local OPL AudioWorklet.
 
+## Animated badge capture
+
+[`public/images/badge-doom-spin.webp`](public/images/badge-doom-spin.webp) is an
+800×800, eight-second, 30 fps infinite loop of the 2026 badge rotating a full
+right-swipe turn with native DOOM attract-demo gameplay, in the light studio
+without the ground shadow (the interactive scene is unchanged).
+The rotation wraps continuously; the recorded gameplay repeats at the loop boundary.
+
+To recreate it, start Vite on `127.0.0.1:5173`, then run
+`node scripts/capture-badge-webp.js`. Requires Chrome, an existing Playwright
+installation and libwebp's `img2webp`. Set `PLAYWRIGHT_MODULE` to an existing
+Playwright `index.mjs` if it is not locally installed, and `CHROME_PATH` if Chrome
+is not at the default macOS location. The script isolates capture-only inspection,
+steps the native game at 35 Hz, verifies gameplay and swipe direction, and removes
+its repository-local `.badge-capture` working files on completion.
+
 ## Deployment and local assets
 
 The header's **About** button opens the origin story in a keyboard-accessible
