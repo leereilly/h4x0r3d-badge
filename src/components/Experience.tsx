@@ -18,6 +18,8 @@ interface ExperienceProps {
   reducedMotion: boolean;
   theme: Theme;
   onAudioStatus: (message: string) => void;
+  videoActive: boolean;
+  onToggleVideo: () => void;
 }
 
 /** Base yaw that presents the display/front face to the camera. */
@@ -36,8 +38,9 @@ const frontQuaternion = new THREE.Quaternion();
  * resumes after a quiet period. Reduced motion snaps to the front face and
  * disables all automatic motion while leaving manual rotation intact.
  */
-function BadgeRig({ edition, reducedMotion, theme, onAudioStatus }: ExperienceProps) {
+function BadgeRig({ edition, reducedMotion, theme, onAudioStatus, videoActive, onToggleVideo }: ExperienceProps) {
   const group = useRef<THREE.Group>(null);
+  const model = useRef<THREE.Object3D>(null);
   const introDone = useRef(false);
   const resetSeen = useRef(resetRequest.value);
   const resetting = useRef(false);
@@ -73,7 +76,7 @@ function BadgeRig({ edition, reducedMotion, theme, onAudioStatus }: ExperiencePr
       }
       return;
     }
-    if (reducedMotion) return;
+    if (reducedMotion || videoActive) return;
     if (document.activeElement === gl.domElement) lastInteraction.value = performance.now();
 
     if (!introDone.current) {
@@ -97,8 +100,10 @@ function BadgeRig({ edition, reducedMotion, theme, onAudioStatus }: ExperiencePr
   return (
     <group ref={group}>
       <group scale={BADGE_EDITIONS[edition].scale}>
-        <BadgeModel edition={edition} envMapIntensity={SCENE_THEMES[theme].envMapIntensity} />
-        <BadgeScreen edition={edition} onAudioStatus={onAudioStatus} />
+        <BadgeModel edition={edition} reducedMotion={reducedMotion} envMapIntensity={SCENE_THEMES[theme].envMapIntensity}
+          onToggleVideo={onToggleVideo} modelRef={model} />
+        <BadgeScreen edition={edition} onAudioStatus={onAudioStatus} videoActive={videoActive}
+          reducedMotion={reducedMotion} modelRef={model} />
       </group>
     </group>
   );
@@ -221,7 +226,7 @@ function StudioEnvironment({ t }: { t: SceneTheme }) {
 }
 
 export const Experience = forwardRef<ExperienceHandle, ExperienceProps>(
-  function Experience({ edition, reducedMotion, theme, onAudioStatus }, ref) {
+  function Experience({ edition, reducedMotion, theme, onAudioStatus, videoActive, onToggleVideo }, ref) {
     const controls = useRef<OrbitControlsImpl>(null);
     const t = SCENE_THEMES[theme];
 
@@ -248,7 +253,8 @@ export const Experience = forwardRef<ExperienceHandle, ExperienceProps>(
         <Lighting t={t} />
 
         <Suspense fallback={null}>
-          <BadgeRig edition={edition} reducedMotion={reducedMotion} theme={theme} onAudioStatus={onAudioStatus} />
+          <BadgeRig edition={edition} reducedMotion={reducedMotion} theme={theme} onAudioStatus={onAudioStatus}
+            videoActive={videoActive} onToggleVideo={onToggleVideo} />
           <StudioEnvironment key={theme} t={t} />
         </Suspense>
 

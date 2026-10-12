@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Experience, type ExperienceHandle } from "./components/Experience";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LoadingOverlay } from "./components/LoadingOverlay";
@@ -28,6 +28,11 @@ export default function App() {
   const aboutTrigger = useRef<HTMLButtonElement>(null);
   const [audioStatus, setAudioStatus] = useState("");
   const [edition, setEdition] = useState<BadgeEdition>(DEFAULT_BADGE_EDITION);
+  const [videoActive, setVideoActive] = useState(false);
+  const toggleVideo = useCallback(() => {
+    setAudioStatus("");
+    setVideoActive(active => !active);
+  }, []);
 
   return (
     <div className="app">
@@ -108,15 +113,20 @@ export default function App() {
 
         <section className="stage" aria-label="Interactive 3D badge viewer">
           <ErrorBoundary fallback={(reset) => <SceneError onRetry={reset} />}>
-            <Experience ref={experience} edition={edition} reducedMotion={reducedMotion} theme={theme} onAudioStatus={setAudioStatus} />
+            <Experience ref={experience} edition={edition} reducedMotion={reducedMotion} theme={theme} onAudioStatus={setAudioStatus}
+              videoActive={videoActive} onToggleVideo={toggleVideo} />
           </ErrorBoundary>
 
           <LoadingOverlay />
 
           <div className="controls">
             <span className="controls__hint" role="status">
-              {audioStatus || "CLICK TO PLAY · DRAG TO ROTATE · DOUBLE-CLICK TO RESET"}
+              {audioStatus || (videoActive ? "YOUTUBE ON BADGE · USE PLAYER CONTROLS" : "CLICK TO PLAY · DRAG TO ROTATE · DOUBLE-CLICK TO RESET")}
             </span>
+            <button type="button" className="controls__reset" onClick={toggleVideo}
+              aria-label={videoActive ? "Return to DOOM" : "Play Never Gonna Give You Up on badge"}>
+              {videoActive ? "RETURN TO DOOM" : "PLAY VIDEO"}
+            </button>
             <button
               type="button"
               className="controls__reset"
@@ -140,6 +150,9 @@ export default function App() {
           <p className="sr-only">
             Use a pointer or touch to rotate the 3D badge. Scroll or pinch to zoom. Use the
             reset button to return the camera to its starting position.
+            The upper-right physical button opens GitHub Universe; the button directly
+            underneath toggles Never Gonna Give You Up on the badge screen.
+            Play video and Return to DOOM also work with Enter or Space.
             Click the badge for DOOM keyboard focus and sound. Escape opens the original menu.
             W/S or up/down move, A/D strafe, left/right turn, Shift runs, Space or Control fires,
             E opens doors, 1–7 select owned weapons, and Tab opens the automap.

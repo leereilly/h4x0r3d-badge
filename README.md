@@ -6,7 +6,8 @@ The React / R3F viewer supports the **2025 and 2026 badges**, with **2026 select
 by default**. Use the Edition dropdown in the header to switch models. Both run
 the original DOOM engine locally on their physical displays; switching editions
 preserves the running game, audio and camera controls.
-No iframe, streaming service, movie, or replacement game data.
+DOOM needs no iframe, streaming service or replacement game data. An optional
+second-button mode embeds the official YouTube video on the badge (see below).
 The original 320×200 indexed image is expanded into one reusable, nearest-filtered
 sRGB texture and stretched to fill each badge's display, without black sidebars
 or cropping the game. The rest of the model and studio are unchanged.
@@ -36,6 +37,63 @@ Click the badge to focus the keyboard and enable sound. The original title /
 attract sequence starts automatically. **Escape → New Game → Knee-Deep in the
 Dead → difficulty** starts E1M1. Loading, errors and retry instructions appear
 on the physical screen. Click the badge to retry a failed game load.
+
+All five physical buttons press inward while held and spring back on release.
+The upper-right button opens [GitHub Universe](https://githubuniverse.com/)
+after its release animation; releasing outside the button cancels navigation.
+Reduced motion snaps between pressed and released states.
+
+### Second button: Never Gonna Give You Up
+
+Press the physical button **directly underneath the upper-right Universe button**
+(`down` in 2026, `DOWN` in 2025) to play Rick Astley's
+**Never Gonna Give You Up**, official YouTube ID `dQw4w9WgXcQ`, **on the badge's
+screen**, not in another tab. The action waits for a successful release and
+the cap's spring-back; releasing elsewhere, pointer cancellation, lost capture,
+blur or a hidden document cancels it. Press it again to return to DOOM.
+The viewer's **PLAY VIDEO / RETURN TO DOOM** button supplies the same action
+for keyboard users (Enter / Space).
+
+Video mode freezes the badge's idle spin, pauses DOOM's clock, releases held
+game keys and suspends its audio while retaining the game engine, framebuffer
+and session state. Manual drag outside the player / zoom / RESET still work. Returning destroys
+the embedded player (including its audio) and resumes the same DOOM session;
+switching editions preserves the current game and video player.
+Reduced motion disables video autoplay: use YouTube's Play button. Otherwise
+autoplay with sound is requested, **not guaranteed**; browser activation policies,
+YouTube consent and sign-in rules may still require pressing Play.
+Hidden documents pause the video without automatically restarting it.
+
+YouTube is cross-origin and **cannot be painted into a WebGL texture**.
+A Drei `Html transform` CSS-3D iframe follows the measured screen position,
+aspect and camera perspective on both editions. Backface hiding and a
+opaque-model centre raycast prevent showing/interacting with the player through
+the badge's rear or an obstructed screen. Unlike the DOOM texture, a DOM iframe
+cannot provide per-pixel WebGL depth/bezel occlusion: at steep angles its edges
+may overlap the bezel, or the whole player may hide when its centre is occluded.
+The clear 2026 housing is excluded from occlusion; its WebGL tint/reflections
+cannot be composited over a cross-origin DOM player.
+YouTube retains its own controls and letterboxing; zoom in for smaller controls.
+
+Only the optional video mode contacts YouTube: a privacy-enhanced
+`youtube-nocookie.com` embed and the official IFrame Player API. No video or
+music is downloaded, bundled or proxied by this repository. Network / blocker
+timeouts and YouTube playback errors appear on the screen with **Retry video**,
+and RETURN TO DOOM remains available. Deployment must allow YouTube frames,
+the official API script and a valid cross-origin referrer (error 153 otherwise).
+Video availability, embedding permissions, regional restrictions and autoplay
+are controlled by YouTube; this app cannot bypass them.
+
+Run `scripts/validate-badge-buttons.js` and `scripts/validate-badge-video.js` with
+Playwright's code runner against Vite on **5173**. The deterministic fixtures test
+both button editions, actual plane/iframe alignment, cancellation, preserved DOOM,
+audio suspension, keyboard toggling, reduced motion, backside hiding, hidden-tab
+pause, error/retry and player disposal. They **do not claim streamed playback**.
+The video script also runs an unmocked YouTube probe and reports `playbackVerified`
+and any blocking status. In the validation environment, both official YouTube
+embed hosts refused this video with error 150; the error/return UX passed, but
+real streamed playback could not be verified there. There is no external-link
+fallback or substitution for the requested video.
 
 | Keys | Action |
 | --- | --- |

@@ -15,6 +15,7 @@ export class DoomScreen {
   private disposed = false;
   private failed = false;
   private loading = false;
+  private suspended = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private tickLoop: (() => void) | null = null;
   private clock = new DoomClock();
@@ -50,7 +51,7 @@ export class DoomScreen {
 
   private createAudio(): DoomAudio {
     return new DoomAudio(message => {
-      if (this.disposed) return;
+      if (this.disposed || this.suspended) return;
       this.onAudioStatus(message);
       if (message) console.error(message);
     });
@@ -120,7 +121,7 @@ export class DoomScreen {
       this.present();
       this.clock.reset(performance.now());
       const loop = () => {
-        if (this.disposed || this.failed || document.hidden) return;
+        if (this.disposed || this.failed || this.suspended || document.hidden) return;
         try {
           if (this.clock.advance(performance.now(), tick)) this.present();
           this.timer = setTimeout(loop, TIC_MS / 2);
@@ -158,6 +159,7 @@ export class DoomScreen {
   }
 
   private gesture = (): void => {
+    if (this.suspended) return;
     this.canvas.focus({ preventScroll: true });
     if (this.failed && !this.loading) {
       this.abort = new AbortController();
@@ -170,7 +172,7 @@ export class DoomScreen {
   };
 
   private keydown = (event: KeyboardEvent): void => {
-    if (document.activeElement !== this.canvas || event.metaKey || event.altKey) return;
+    if (this.suspended || document.activeElement !== this.canvas || event.metaKey || event.altKey) return;
     if (KEY_MAP[event.code] === undefined) return;
     event.preventDefault();
     this.audio.start();
@@ -195,9 +197,23 @@ export class DoomScreen {
     this.release();
     clearTimeout(this.timer);
     this.clock.reset(performance.now());
-    this.audio.setPaused(document.hidden);
-    if (!document.hidden) this.tickLoop?.();
+    this.audio.setPaused(document.hidden || this.suspended);
+    if (!document.hidden && !this.suspended) this.tickLoop?.();
   };
+
+  /** Preserve the engine and framebuffer while another source owns the display. */
+  setSuspended(suspended: boolean): void {
+    if (this.disposed || this.suspended === suspended) return;
+    this.suspended = suspended;
+    this.release();
+    clearTimeout(this.timer);
+    this.clock.reset(performance.now());
+    this.audio.setPaused(suspended || document.hidden);
+    this.canvas.setAttribute("aria-label", suspended
+      ? "Video badge. Second physical button returns to DOOM. Drag rotates badge."
+      : "DOOM badge. Click for keyboard and audio; Escape opens menu. Drag rotates badge.");
+    if (!suspended && !document.hidden) this.tickLoop?.();
+  }
 
   dispose(): void {
     if (this.disposed) return;
