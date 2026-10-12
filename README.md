@@ -1,5 +1,7 @@
 # H4X0R3D badge / DOOM
 
+<p align="center"><img src="public/images/badge-doom-spin.webp" width="50%"></p>
+
 The React / R3F viewer supports the **2025 and 2026 badges**, with **2026 selected
 by default**. Use the Edition dropdown in the header to switch models. Both run
 the original DOOM engine locally on their physical displays; switching editions
