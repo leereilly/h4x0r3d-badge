@@ -37,6 +37,18 @@ describe("computeScreenPlacement", () => {
       }
     });
 
+    it("fills the entire measured 2025 bezel opening with the DOOM plane", () => {
+      const badge = BADGE_EDITIONS["2025"];
+      const p = computeScreenPlacement(badge.opening, badge.center, badge.inset, badge.forwardOffset);
+      const x = p.position[0] + badge.center[0], y = p.position[1] + badge.center[1];
+      expect(p.width).toBeCloseTo(48.3, 5);
+      expect(p.height).toBeCloseTo(33.8, 5);
+      expect(x - p.width / 2).toBeCloseTo(SCREEN_OPENING.minX, 5);
+      expect(x + p.width / 2).toBeCloseTo(SCREEN_OPENING.maxX, 5);
+      expect(y - p.height / 2).toBeCloseTo(SCREEN_OPENING.minY, 5);
+      expect(y + p.height / 2).toBeCloseTo(SCREEN_OPENING.maxY, 5);
+    });
+
     it("places the 2026 DOOM plane over the real display artwork without covering its bezel", () => {
       const badge = BADGE_EDITIONS["2026"];
       const bytes = readFileSync(`public/models/${badge.modelFile}`);

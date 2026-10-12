@@ -72,7 +72,7 @@ export const BADGE_EDITIONS: Record<BadgeEdition, BadgeGeometry> = {
     center: MODEL_CENTER,
     scale: BADGE_SCALE,
     opening: SCREEN_OPENING,
-    inset: SCREEN_INSET,
+    inset: 0,
     forwardOffset: SCREEN_FORWARD_OFFSET,
   },
   "2026": {
