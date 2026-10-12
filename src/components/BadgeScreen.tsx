@@ -2,10 +2,15 @@ import { useEffect, useMemo, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { DoomScreen } from "../three/DoomScreen";
-import { computeScreenPlacement } from "../constants/badge";
+import { BADGE_EDITIONS, computeScreenPlacement, type BadgeEdition } from "../constants/badge";
 
-export function BadgeScreen({ onAudioStatus }: { onAudioStatus: (message: string) => void }) {
-  const placement = useMemo(() => computeScreenPlacement(), []);
+export function BadgeScreen({ edition, onAudioStatus }: {
+  edition: BadgeEdition; onAudioStatus: (message: string) => void;
+}) {
+  const placement = useMemo(() => {
+    const badge = BADGE_EDITIONS[edition];
+    return computeScreenPlacement(badge.opening, badge.center, badge.inset, badge.forwardOffset);
+  }, [edition]);
   const gameWidth = placement.height * 4 / 3;
   const sidebarWidth = (placement.width - gameWidth) / 2;
   const material = useRef<THREE.MeshBasicMaterial>(null);

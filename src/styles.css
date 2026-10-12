@@ -111,6 +111,30 @@ a {
   gap: clamp(14px, 2.4vw, 30px);
 }
 
+.badge-edition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.badge-edition select {
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.badge-edition select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .nav__links a,
 .nav__about {
   font-size: 13.5px;
@@ -186,10 +210,26 @@ a {
 
 .tweet-card {
   margin: 0 0 24px;
-  padding: 10px;
+  padding: 16px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 12px;
+}
+
+.tweet-card__author {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tweet-card__author span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.tweet-card blockquote {
+  margin: 16px 0;
+  line-height: 1.6;
 }
 
 .tweet-card > a {
@@ -565,6 +605,22 @@ a {
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
+  :root {
+    --nav-h: 100px;
+  }
+
+  .nav {
+    flex-wrap: wrap;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+
+  .nav__links {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .app {
     grid-template-rows: var(--nav-h) 1fr auto;
   }

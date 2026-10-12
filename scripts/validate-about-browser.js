@@ -8,10 +8,11 @@ async (parentPage) => {
   const evidence = [];
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
   const tab = async key => {
-    await page.keyboard.press(key);
-    // Chromium may pass through browser chrome (body is active) at the wrap boundary.
-    if (await page.evaluate(() => document.activeElement === document.body)) {
+    // Chromium can focus the scrollable dialog and browser chrome at the wrap boundary.
+    for (let i = 0; i < 3; i++) {
       await page.keyboard.press(key);
+      if (await page.evaluate(() => document.activeElement !== document.body
+        && document.activeElement !== document.querySelector("#about-dialog"))) break;
     }
   };
   page.on("pageerror", error => errors.push(String(error)));
@@ -63,30 +64,45 @@ async (parentPage) => {
     await page.keyboard.press("Escape");
     assert(!(await dialog.evaluate(el => el.open)), "Escape did not close dialog");
     assert(await about.evaluate(el => el === document.activeElement), "Escape did not restore About focus");
-    for (const [width, height, theme] of [[1440, 1080, "light"], [390, 844, "dark"], [320, 720, "light"]]) {
+    for (const [width, height, theme] of [[1440, 1080, "light"], [768, 1024, "light"],
+      [600, 900, "dark"], [390, 844, "dark"], [320, 720, "light"]]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(theme => {
         document.documentElement.dataset.theme = theme;
       }, theme);
       assert(await about.isVisible(), `About hidden at ${width}px`);
+      const editionSelector = page.getByRole("combobox", { name: "Badge edition" });
+      assert(await editionSelector.isVisible(), `Edition selector hidden at ${width}px`);
       await about.click();
       await dialog.locator("img").evaluate(img => img.decode());
+      assert(await dialog.locator("blockquote").innerText() ===
+        "I will personally give a free ticket to the next GitHub Universe to the first person to share a UF2 with a playable version of Doom for the GitHub Universe 2025 badge",
+        "Post text is not selectable HTML");
       const result = await dialog.evaluate(el => {
         const img = el.querySelector("img");
+        const card = el.querySelector(".tweet-card");
+        const quote = card.querySelector("blockquote");
         const rect = el.getBoundingClientRect();
         const wordmark = document.querySelector(".wordmark").getBoundingClientRect();
         const navLinks = document.querySelector(".nav__links").getBoundingClientRect();
+        const selector = document.querySelector("#badge-edition").getBoundingClientRect();
         return {
-          screenshotLoaded: img.naturalWidth === 568 && img.naturalHeight === 615,
+          photoLoaded: img.naturalWidth === 568 && img.naturalHeight === 425,
+          cardBackground: getComputedStyle(card).backgroundColor,
+          postColor: getComputedStyle(quote).color,
           noHorizontalOverflow: el.scrollWidth === el.clientWidth && document.documentElement.scrollWidth === innerWidth,
           fitsViewport: rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight,
-          headerFits: wordmark.right < navLinks.left && navLinks.right <= innerWidth,
+          headerFits: (wordmark.right < navLinks.left || wordmark.bottom <= navLinks.top)
+            && navLinks.right <= innerWidth && selector.left >= 0 && selector.right <= innerWidth,
           background: getComputedStyle(el).backgroundColor,
           links: [...el.querySelectorAll("a")].map(a => a.href),
         };
       });
-      assert(result.screenshotLoaded && result.noHorizontalOverflow && result.fitsViewport && result.headerFits,
+      assert(result.photoLoaded && result.noHorizontalOverflow && result.fitsViewport && result.headerFits,
         `Responsive dialog failed: ${JSON.stringify(result)}`);
+      assert(result.cardBackground === (theme === "dark" ? "rgb(28, 28, 28)" : "rgb(239, 236, 229)")
+        && result.postColor === (theme === "dark" ? "rgb(241, 240, 234)" : "rgb(21, 20, 15)"),
+        `Post did not match ${theme} theme: ${JSON.stringify(result)}`);
       assert(result.links.includes("https://x.com/martinwoodward/status/1983906491292590455")
         && result.links.includes("https://badger.github.io/"), "Dialog attribution or badge link missing");
       await page.screenshot({ path: `.playwright-mcp/about-${width}-${theme}.png` });

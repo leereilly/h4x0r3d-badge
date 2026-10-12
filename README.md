@@ -1,7 +1,10 @@
 # H4X0R3D badge / DOOM
 
-The existing React / R3F badge now runs the original DOOM engine locally on its
-physical display. No iframe, streaming service, movie, or replacement game data.
+The React / R3F viewer supports the **2025 and 2026 badges**, with **2026 selected
+by default**. Use the Edition dropdown in the header to switch models. Both run
+the original DOOM engine locally on their physical displays; switching editions
+preserves the running game, audio and camera controls.
+No iframe, streaming service, movie, or replacement game data.
 The original 320×200 indexed image is expanded into one reusable, nearest-filtered
 sRGB texture and displayed at its intended **4:3** aspect ratio, with black
 sidebars inside the original bezel. The rest of the model and studio are unchanged.
@@ -60,13 +63,13 @@ gesture and **HTTPS or localhost** for the local OPL AudioWorklet.
 The header's **About** button opens the origin story in a keyboard-accessible
 dialog (Close or Escape returns focus to About), including on mobile. About and
 the specifications link to [the badge documentation](https://badger.github.io/).
-`public/images/martinwoodward-doom-tweet.png` is an unmodified browser screenshot
-of [Martin Woodward's public challenge](https://x.com/martinwoodward/status/1983906491292590455),
-captured from the original X post on October 12, 2026 (UTC). It includes the post
-text, author, badge photo and October 30, 2025 timestamp; the dialog links to the
-original. The screenshot is served locally using Vite's deployment base.
+The dialog quotes [Martin Woodward's public challenge](https://x.com/martinwoodward/status/1983906491292590455)
+as selectable text in a theme-aware card, with author attribution, the October 30,
+2025 date and a link to the original post. `public/images/martinwoodward-doom-badge.png`
+contains only the badge photo, cropped from the previously captured post screenshot
+without its text or X interface. The photo is served locally using Vite's deployment base.
 Run `scripts/validate-about-browser.js` with Playwright's `browser_run_code` against
-the preview on port 4173 to check desktop/mobile layouts, both themes, screenshot
+the preview on port 4173 to check desktop/mobile layouts, both themes, photo
 loading, focus trapping/restoration and isolation from DOOM keyboard input.
 
 Vite's relative base supports subdirectory deployment. Publish the **whole**
@@ -140,7 +143,8 @@ occlusion, smooth camera / rig reset, unchanged-frame upload avoidance, local
 subdirectory deployment, resource errors / retry and StrictMode / disposal.
 The depth regression compares bright native framebuffer samples against projected
 WebGL pixels at nine yaw / pitch combinations (including ±80° yaw and ±40° pitch)
-to catch the previously reported black rectangles.
+on both editions to catch the previously reported black rectangles. It also
+switches 2026 → 2025 → 2026 and verifies that the game and audio context survive.
 
 Sound is authenticated through real browser audio-buffer energy and worklet
 output, not a claim of human listening. Real Safari / Firefox / mobile-device

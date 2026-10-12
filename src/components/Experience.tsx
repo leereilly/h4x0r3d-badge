@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { BadgeModel } from "./BadgeModel";
 import { BadgeScreen } from "./BadgeScreen";
-import { AUTO_SPIN, BADGE_SCALE } from "../constants/badge";
+import { AUTO_SPIN, BADGE_EDITIONS, type BadgeEdition } from "../constants/badge";
 import { SCENE_THEMES, type SceneTheme } from "../constants/theme";
 import type { Theme } from "../hooks/useTheme";
 
@@ -14,6 +14,7 @@ export interface ExperienceHandle {
 }
 
 interface ExperienceProps {
+  edition: BadgeEdition;
   reducedMotion: boolean;
   theme: Theme;
   onAudioStatus: (message: string) => void;
@@ -35,7 +36,7 @@ const frontQuaternion = new THREE.Quaternion();
  * resumes after a quiet period. Reduced motion snaps to the front face and
  * disables all automatic motion while leaving manual rotation intact.
  */
-function BadgeRig({ reducedMotion, theme, onAudioStatus }: ExperienceProps) {
+function BadgeRig({ edition, reducedMotion, theme, onAudioStatus }: ExperienceProps) {
   const group = useRef<THREE.Group>(null);
   const introDone = useRef(false);
   const resetSeen = useRef(resetRequest.value);
@@ -95,9 +96,9 @@ function BadgeRig({ reducedMotion, theme, onAudioStatus }: ExperienceProps) {
 
   return (
     <group ref={group}>
-      <group scale={BADGE_SCALE}>
-        <BadgeModel envMapIntensity={SCENE_THEMES[theme].envMapIntensity} />
-        <BadgeScreen onAudioStatus={onAudioStatus} />
+      <group scale={BADGE_EDITIONS[edition].scale}>
+        <BadgeModel edition={edition} envMapIntensity={SCENE_THEMES[theme].envMapIntensity} />
+        <BadgeScreen edition={edition} onAudioStatus={onAudioStatus} />
       </group>
     </group>
   );
@@ -220,7 +221,7 @@ function StudioEnvironment({ t }: { t: SceneTheme }) {
 }
 
 export const Experience = forwardRef<ExperienceHandle, ExperienceProps>(
-  function Experience({ reducedMotion, theme, onAudioStatus }, ref) {
+  function Experience({ edition, reducedMotion, theme, onAudioStatus }, ref) {
     const controls = useRef<OrbitControlsImpl>(null);
     const t = SCENE_THEMES[theme];
 
@@ -247,7 +248,7 @@ export const Experience = forwardRef<ExperienceHandle, ExperienceProps>(
         <Lighting t={t} />
 
         <Suspense fallback={null}>
-          <BadgeRig reducedMotion={reducedMotion} theme={theme} onAudioStatus={onAudioStatus} />
+          <BadgeRig edition={edition} reducedMotion={reducedMotion} theme={theme} onAudioStatus={onAudioStatus} />
           <StudioEnvironment key={theme} t={t} />
         </Suspense>
 

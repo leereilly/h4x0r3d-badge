@@ -5,8 +5,17 @@ async (parentPage) => {
     viewport: { width: 1440, height: 1080 }, deviceScaleFactor: 2, reducedMotion: "reduce",
   });
   const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(String(error)));
   await page.addInitScript(() => {
     window.__depth = { metadata: new WeakMap(), capture: false };
+    const NativeAudioContext = AudioContext;
+    window.AudioContext = class extends NativeAudioContext {
+      constructor(...args) {
+        super(...args);
+        window.__depth.audio = this;
+      }
+    };
     const instantiate = WebAssembly.instantiate;
     WebAssembly.instantiate = async function (...args) {
       const result = await instantiate.apply(this, args);
@@ -52,7 +61,9 @@ async (parentPage) => {
         let eligible = 0, blackArtifacts = 0;
         for (let a = 2; a <= 8; a++) for (let b = 2; b <= 8; b++) {
           const u = a / 10, v = b / 10;
-          const position = multiply(t.projection, multiply(t.modelView, [(u - 0.5) * 43.4666666667, (v - 0.5) * 32.6, 0, 1]));
+          const edition = document.querySelector("#badge-edition").value;
+          const height = edition === "2026" ? 0.0329 : 32.6;
+          const position = multiply(t.projection, multiply(t.modelView, [(u - 0.5) * height * 4 / 3, (v - 0.5) * height, 0, 1]));
           const x = Math.round((position[0] / position[3] + 1) * this.drawingBufferWidth / 2);
           const y = Math.round((position[1] / position[3] + 1) * this.drawingBufferHeight / 2);
           if (x < 0 || y < 0 || x >= this.drawingBufferWidth || y >= this.drawingBufferHeight) continue;
@@ -74,6 +85,8 @@ async (parentPage) => {
   });
   try {
     await page.goto("http://127.0.0.1:4173/");
+    const selector = page.getByRole("combobox", { name: "Badge edition" });
+    if (await selector.inputValue() !== "2026") throw new Error("2026 badge is not the default");
     await page.waitForFunction(() => !!window.__depth.engine);
     await page.locator("canvas").click();
     for (const key of ["Escape", "Enter", "Enter", "Enter"]) {
@@ -83,26 +96,51 @@ async (parentPage) => {
     const bounds = await page.locator("canvas").boundingBox();
     const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
     const samples = [];
-    for (const [yaw, pitch] of [[0, 0], [-80, 0], [-60, 25], [-30, -35],
-      [30, 35], [60, -25], [80, 0], [0, 40], [0, -40]]) {
-      await page.locator("canvas").dblclick(); await page.waitForTimeout(250);
-      await page.mouse.move(x, y); await page.mouse.down();
-      await page.mouse.move(x + bounds.height * yaw / (360 * 0.85),
-        y + bounds.height * pitch / (360 * 0.85), { steps: 20 });
-      await page.mouse.up(); await page.waitForTimeout(550);
-      await page.evaluate(() => {
-        window.__depth.modelView = null; window.__depth.projection = null;
-        window.__depth.result = null; window.__depth.capture = true;
+    await page.evaluate(() => {
+      window.__depth.originalEngine = window.__depth.engine;
+      window.__depth.originalAudio = window.__depth.audio;
+      const e = window.__depth.engine;
+      e.wasmdoom_snapshot_player();
+      const p = new DataView(e.memory.buffer, e.wasmdoom_player_snapshot_ptr(), 164);
+      window.__depth.playerPosition = [p.getInt32(128, true), p.getInt32(132, true)];
+    });
+    for (const edition of ["2026", "2025", "2026"]) {
+      await selector.selectOption(edition);
+      await page.waitForFunction(() => document.querySelector(".loading-overlay").getAttribute("aria-hidden") === "true");
+      await page.waitForTimeout(500);
+      const preserved = await page.evaluate(() => {
+        const t = window.__depth, e = t.engine;
+        e.wasmdoom_snapshot_player();
+        const p = new DataView(e.memory.buffer, e.wasmdoom_player_snapshot_ptr(), 164);
+        return e === t.originalEngine && t.audio === t.originalAudio && t.audio.state === "running"
+          && p.getInt32(128, true) === t.playerPosition[0]
+          && p.getInt32(132, true) === t.playerPosition[1];
       });
-      await page.waitForTimeout(120);
-      const result = await page.evaluate(() => { window.__depth.capture = false; return window.__depth.result; });
-      if (!result || result.eligible < 10 || result.blackArtifacts !== 0) {
-        throw new Error(`Physical screen depth failure at ${yaw},${pitch}: ${JSON.stringify(result)}`);
+      if (!preserved) throw new Error(`Edition ${edition} reset the running game or audio`);
+      for (const [yaw, pitch] of [[0, 0], [-80, 0], [-60, 25], [-30, -35],
+        [30, 35], [60, -25], [80, 0], [0, 40], [0, -40]]) {
+        await page.locator("canvas").dblclick(); await page.waitForTimeout(250);
+        await page.mouse.move(x, y); await page.mouse.down();
+        await page.mouse.move(x + bounds.height * yaw / (360 * 0.85),
+          y + bounds.height * pitch / (360 * 0.85), { steps: 20 });
+        await page.mouse.up(); await page.waitForTimeout(550);
+        await page.evaluate(() => {
+          window.__depth.modelView = null; window.__depth.projection = null;
+          window.__depth.result = null; window.__depth.capture = true;
+        });
+        await page.waitForTimeout(120);
+        const result = await page.evaluate(() => { window.__depth.capture = false; return window.__depth.result; });
+        if (!result || result.eligible < 10 || result.blackArtifacts !== 0) {
+          throw new Error(`Edition ${edition} physical screen depth failure at ${yaw},${pitch}: ${JSON.stringify(result)}`);
+        }
+        samples.push({ edition, yaw, pitch, ...result });
+        if (yaw === 0 && pitch === 0) {
+          await page.screenshot({ path: `.playwright-mcp/doom-${edition}-front.png` });
+        }
       }
-      samples.push({ yaw, pitch, ...result });
-      await page.screenshot({ path: `.playwright-mcp/doom-depth-fixed-${yaw}-${pitch}.png` });
     }
-    return { nativeFramebufferCompared: true, samples };
+    if (errors.length) throw new Error(`Browser errors: ${errors.join("; ")}`);
+    return { defaultEdition: "2026", gameAndAudioPreservedAcrossEditions: true, nativeFramebufferCompared: true, samples };
   } finally {
     await context.close();
   }

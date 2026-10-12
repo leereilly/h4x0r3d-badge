@@ -1,5 +1,5 @@
 /**
- * Geometry constants derived directly from the source GLB
+ * 2025 geometry constants derived directly from the source GLB
  * (github_hackable_badge.glb), measured from POSITION accessor bounds.
  *
  * Overall model bounds (model space, millimetre-ish units):
@@ -45,6 +45,54 @@ export const AUTO_SPIN = {
   resumeDelayMs: 4000,
 } as const;
 
+export type BadgeEdition = "2025" | "2026";
+export const DEFAULT_BADGE_EDITION: BadgeEdition = "2026";
+
+interface ScreenOpening {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  surfaceZ: number;
+}
+
+interface BadgeGeometry {
+  modelFile: string;
+  center: readonly [number, number, number];
+  scale: number;
+  opening: ScreenOpening;
+  inset: number;
+  forwardOffset: number;
+  screenArtworkMaterial?: string;
+}
+
+export const BADGE_EDITIONS: Record<BadgeEdition, BadgeGeometry> = {
+  "2025": {
+    modelFile: "github_hackable_badge.glb",
+    center: MODEL_CENTER,
+    scale: BADGE_SCALE,
+    opening: SCREEN_OPENING,
+    inset: SCREEN_INSET,
+    forwardOffset: SCREEN_FORWARD_OFFSET,
+  },
+  "2026": {
+    // This GLB uses metres rather than the 2025 model's millimetre-sized units.
+    modelFile: "github_mona_badge_screen_centered.glb",
+    center: [0.000875, 0.0017, 0.000425],
+    scale: 80,
+    opening: {
+      minX: -0.02495,
+      maxX: 0.02495,
+      minY: -0.06015,
+      maxY: -0.02605,
+      surfaceZ: 0.00322,
+    },
+    inset: 0.0006,
+    forwardOffset: 0.00012,
+    screenArtworkMaterial: "MONA OS display bright pixel graphics",
+  },
+};
+
 export interface ScreenPlacement {
   /** Local position of the screen plane relative to the recentred badge group. */
   position: [number, number, number];
@@ -61,7 +109,7 @@ export interface ScreenPlacement {
  * badge group from the measured opening. Kept pure so it is unit-testable.
  */
 export function computeScreenPlacement(
-  opening: typeof SCREEN_OPENING = SCREEN_OPENING,
+  opening: ScreenOpening = SCREEN_OPENING,
   center: readonly [number, number, number] = MODEL_CENTER,
   inset: number = SCREEN_INSET,
   forwardOffset: number = SCREEN_FORWARD_OFFSET,

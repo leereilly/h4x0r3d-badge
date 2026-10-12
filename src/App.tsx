@@ -6,6 +6,7 @@ import { SceneError } from "./components/SceneError";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 import { useTheme } from "./hooks/useTheme";
+import { DEFAULT_BADGE_EDITION, type BadgeEdition } from "./constants/badge";
 
 const REPO_URL = "https://github.com/leereilly/h4x0r3d-badge";
 const BADGE_URL = "https://badger.github.io/";
@@ -26,6 +27,7 @@ export default function App() {
   const aboutDialog = useRef<HTMLDialogElement>(null);
   const aboutTrigger = useRef<HTMLButtonElement>(null);
   const [audioStatus, setAudioStatus] = useState("");
+  const [edition, setEdition] = useState<BadgeEdition>(DEFAULT_BADGE_EDITION);
 
   return (
     <div className="app">
@@ -40,6 +42,21 @@ export default function App() {
           <span>H4X0R3D BADGE</span>
         </a>
         <div className="nav__links">
+          <label className="badge-edition" htmlFor="badge-edition">
+            <span>Edition</span>
+            <select
+              id="badge-edition"
+              aria-label="Badge edition"
+              value={edition}
+              onChange={event => {
+                const value = event.target.value;
+                if (value === "2025" || value === "2026") setEdition(value);
+              }}
+            >
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+            </select>
+          </label>
           <button
             ref={aboutTrigger}
             className="nav__about"
@@ -60,7 +77,7 @@ export default function App() {
 
       <main className="layout">
         <section className="panel" id="about">
-          <p className="eyebrow">Hackable Badge / 001</p>
+          <p className="eyebrow">Hackable Badge / {edition}</p>
           <h1 className="product">H4X0R3D BADGE</h1>
           <p className="lede">A programmable badge. Yours to hack.</p>
 
@@ -91,7 +108,7 @@ export default function App() {
 
         <section className="stage" aria-label="Interactive 3D badge viewer">
           <ErrorBoundary fallback={(reset) => <SceneError onRetry={reset} />}>
-            <Experience ref={experience} reducedMotion={reducedMotion} theme={theme} onAudioStatus={setAudioStatus} />
+            <Experience ref={experience} edition={edition} reducedMotion={reducedMotion} theme={theme} onAudioStatus={setAudioStatus} />
           </ErrorBoundary>
 
           <LoadingOverlay />
@@ -152,16 +169,25 @@ export default function App() {
           Someone nerd-sniped me into building Doom on a GitHub badge.
         </p>
         <figure className="tweet-card">
+          <div className="tweet-card__author">
+            <strong>Martin Woodward</strong>
+            <span>@martinwoodward</span>
+          </div>
+          <blockquote cite={TWEET_URL}>
+            I will personally give a free ticket to the next GitHub Universe to the first
+            person to share a UF2 with a playable version of Doom for the GitHub Universe
+            2025 badge
+          </blockquote>
           <a href={TWEET_URL} target="_blank" rel="noreferrer">
             <img
-              src={`${import.meta.env.BASE_URL}images/martinwoodward-doom-tweet.png`}
+              src={`${import.meta.env.BASE_URL}images/martinwoodward-doom-badge.png`}
               width="568"
-              height="615"
-              alt="Martin Woodward (@martinwoodward), October 30, 2025: offering a free ticket to the next GitHub Universe to the first person to share a UF2 with playable Doom for the GitHub Universe 2025 badge, with a photo of the badge."
+              height="425"
+              alt="GitHub Universe 2025 badge with a blue GitHub lanyard, photographed by Martin Woodward."
             />
           </a>
           <figcaption>
-            <span>Martin Woodward · October 30, 2025</span>
+            <time dateTime="2025-10-30">October 30, 2025</time>
             <a href={TWEET_URL} target="_blank" rel="noreferrer">View original post on X ↗</a>
           </figcaption>
         </figure>
