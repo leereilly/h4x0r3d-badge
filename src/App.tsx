@@ -170,8 +170,17 @@ export default function App() {
         </p>
         <figure className="tweet-card">
           <div className="tweet-card__author">
-            <strong>Martin Woodward</strong>
-            <span>@martinwoodward</span>
+            <img
+              className="tweet-card__avatar"
+              src={`${import.meta.env.BASE_URL}images/martinwoodward-avatar.png`}
+              width="40"
+              height="40"
+              alt=""
+            />
+            <div>
+              <strong>Martin Woodward</strong>
+              <span>@martinwoodward</span>
+            </div>
           </div>
           <blockquote cite={TWEET_URL}>
             I will personally give a free ticket to the next GitHub Universe to the first
@@ -181,8 +190,8 @@ export default function App() {
           <a href={TWEET_URL} target="_blank" rel="noreferrer">
             <img
               src={`${import.meta.env.BASE_URL}images/martinwoodward-doom-badge.png`}
-              width="568"
-              height="425"
+              width="552"
+              height="409"
               alt="GitHub Universe 2025 badge with a blue GitHub lanyard, photographed by Martin Woodward."
             />
           </a>

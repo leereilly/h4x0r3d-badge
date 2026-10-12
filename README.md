@@ -6,11 +6,10 @@ the original DOOM engine locally on their physical displays; switching editions
 preserves the running game, audio and camera controls.
 No iframe, streaming service, movie, or replacement game data.
 The original 320×200 indexed image is expanded into one reusable, nearest-filtered
-sRGB texture and displayed at its intended **4:3** aspect ratio, with black
-sidebars inside the original bezel. The rest of the model and studio are unchanged.
-The sidebars are separate, non-overlapping geometry: a nearly coplanar full black
-backing plane caused depth-buffer blocks when rotating the miniature badge and
-has been removed. Depth testing / bezel occlusion remain enabled.
+sRGB texture and stretched to fill each badge's display, without black sidebars
+or cropping the game. The rest of the model and studio are unchanged.
+A single screen plane avoids overlapping geometry and depth-buffer blocks when
+rotating the miniature badge. Depth testing / bezel occlusion remain enabled.
 
 ## Run and play
 
@@ -67,7 +66,9 @@ The dialog quotes [Martin Woodward's public challenge](https://x.com/martinwoodw
 as selectable text in a theme-aware card, with author attribution, the October 30,
 2025 date and a link to the original post. `public/images/martinwoodward-doom-badge.png`
 contains only the badge photo, cropped from the previously captured post screenshot
-without its text or X interface. The photo is served locally using Vite's deployment base.
+without its text, X interface or baked-in white rounded borders.
+`public/images/martinwoodward-avatar.png` restores the author's avatar from the same
+capture. Both images are served locally using Vite's deployment base.
 Run `scripts/validate-about-browser.js` with Playwright's `browser_run_code` against
 the preview on port 4173 to check desktop/mobile layouts, both themes, photo
 loading, focus trapping/restoration and isolation from DOOM keyboard input.

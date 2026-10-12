@@ -59,11 +59,15 @@ async (parentPage) => {
         const palette = new Uint8Array(e.memory.buffer, e.wasmdoom_get_palette(), 768);
         const pixel = new Uint8Array(4);
         let eligible = 0, blackArtifacts = 0;
-        for (let a = 2; a <= 8; a++) for (let b = 2; b <= 8; b++) {
-          const u = a / 10, v = b / 10;
+        const edges = { left: 0, right: 0 };
+        const columns = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
+        if (t.checkEdges) columns.push(0.03, 0.97);
+        for (const u of columns) for (let b = 2; b <= 8; b++) {
+          const v = b / 10;
           const edition = document.querySelector("#badge-edition").value;
           const height = edition === "2026" ? 0.0329 : 32.6;
-          const position = multiply(t.projection, multiply(t.modelView, [(u - 0.5) * height * 4 / 3, (v - 0.5) * height, 0, 1]));
+          const width = edition === "2026" ? 0.0487 : 47.1;
+          const position = multiply(t.projection, multiply(t.modelView, [(u - 0.5) * width, (v - 0.5) * height, 0, 1]));
           const x = Math.round((position[0] / position[3] + 1) * this.drawingBufferWidth / 2);
           const y = Math.round((position[1] / position[3] + 1) * this.drawingBufferHeight / 2);
           if (x < 0 || y < 0 || x >= this.drawingBufferWidth || y >= this.drawingBufferHeight) continue;
@@ -76,9 +80,11 @@ async (parentPage) => {
           if (!safe) continue;
           this.readPixels(x, y, 1, 1, this.RGBA, this.UNSIGNED_BYTE, pixel);
           eligible++;
+          if (u < 0.1) edges.left++;
+          if (u > 0.9) edges.right++;
           if (pixel[0] + pixel[1] + pixel[2] < 5) blackArtifacts++;
         }
-        t.result = { eligible, blackArtifacts };
+        t.result = { eligible, blackArtifacts, edges };
         return result;
       };
     }
@@ -124,13 +130,16 @@ async (parentPage) => {
         await page.mouse.move(x + bounds.height * yaw / (360 * 0.85),
           y + bounds.height * pitch / (360 * 0.85), { steps: 20 });
         await page.mouse.up(); await page.waitForTimeout(550);
-        await page.evaluate(() => {
+        const checkEdges = yaw === 0 && pitch === 0;
+        await page.evaluate(checkEdges => {
           window.__depth.modelView = null; window.__depth.projection = null;
+          window.__depth.checkEdges = checkEdges;
           window.__depth.result = null; window.__depth.capture = true;
-        });
+        }, checkEdges);
         await page.waitForTimeout(120);
         const result = await page.evaluate(() => { window.__depth.capture = false; return window.__depth.result; });
-        if (!result || result.eligible < 10 || result.blackArtifacts !== 0) {
+        if (!result || result.eligible < 10 || result.blackArtifacts !== 0
+          || (checkEdges && (!result.edges.left || !result.edges.right))) {
           throw new Error(`Edition ${edition} physical screen depth failure at ${yaw},${pitch}: ${JSON.stringify(result)}`);
         }
         samples.push({ edition, yaw, pitch, ...result });

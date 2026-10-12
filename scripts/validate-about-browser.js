@@ -74,12 +74,13 @@ async (parentPage) => {
       const editionSelector = page.getByRole("combobox", { name: "Badge edition" });
       assert(await editionSelector.isVisible(), `Edition selector hidden at ${width}px`);
       await about.click();
-      await dialog.locator("img").evaluate(img => img.decode());
+      for (const img of await dialog.locator("img").all()) await img.evaluate(img => img.decode());
       assert(await dialog.locator("blockquote").innerText() ===
         "I will personally give a free ticket to the next GitHub Universe to the first person to share a UF2 with a playable version of Doom for the GitHub Universe 2025 badge",
         "Post text is not selectable HTML");
       const result = await dialog.evaluate(el => {
-        const img = el.querySelector("img");
+        const img = el.querySelector(".tweet-card > a img");
+        const avatar = el.querySelector(".tweet-card__avatar");
         const card = el.querySelector(".tweet-card");
         const quote = card.querySelector("blockquote");
         const rect = el.getBoundingClientRect();
@@ -87,7 +88,9 @@ async (parentPage) => {
         const navLinks = document.querySelector(".nav__links").getBoundingClientRect();
         const selector = document.querySelector("#badge-edition").getBoundingClientRect();
         return {
-          photoLoaded: img.naturalWidth === 568 && img.naturalHeight === 425,
+          photoLoaded: img.naturalWidth === 552 && img.naturalHeight === 409,
+          avatarLoaded: avatar.naturalWidth === 40 && avatar.naturalHeight === 40
+            && avatar.clientWidth === 40 && avatar.clientHeight === 40,
           cardBackground: getComputedStyle(card).backgroundColor,
           postColor: getComputedStyle(quote).color,
           noHorizontalOverflow: el.scrollWidth === el.clientWidth && document.documentElement.scrollWidth === innerWidth,
@@ -98,7 +101,7 @@ async (parentPage) => {
           links: [...el.querySelectorAll("a")].map(a => a.href),
         };
       });
-      assert(result.photoLoaded && result.noHorizontalOverflow && result.fitsViewport && result.headerFits,
+      assert(result.photoLoaded && result.avatarLoaded && result.noHorizontalOverflow && result.fitsViewport && result.headerFits,
         `Responsive dialog failed: ${JSON.stringify(result)}`);
       assert(result.cardBackground === (theme === "dark" ? "rgb(28, 28, 28)" : "rgb(239, 236, 229)")
         && result.postColor === (theme === "dark" ? "rgb(241, 240, 234)" : "rgb(21, 20, 15)"),
