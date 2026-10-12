@@ -8,6 +8,8 @@ import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 import { useTheme } from "./hooks/useTheme";
 
 const REPO_URL = "https://github.com/leereilly/h4x0r3d-badge";
+const BADGE_URL = "https://badger.github.io/";
+const TWEET_URL = "https://x.com/martinwoodward/status/1983906491292590455";
 
 const SPECS: Array<[string, string]> = [
   ["Microcontroller", "RP2350"],
@@ -21,16 +23,33 @@ export default function App() {
   const reducedMotion = usePrefersReducedMotion();
   const { theme, toggle } = useTheme();
   const experience = useRef<ExperienceHandle>(null);
+  const aboutDialog = useRef<HTMLDialogElement>(null);
+  const aboutTrigger = useRef<HTMLButtonElement>(null);
   const [audioStatus, setAudioStatus] = useState("");
 
   return (
     <div className="app">
       <nav className="nav" aria-label="Primary">
         <a className="wordmark" href={REPO_URL} aria-label="H4X0R3D BADGE home">
-          H4X0R3D BADGE
+          <svg className="wordmark__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+          <span>H4X0R3D BADGE</span>
         </a>
         <div className="nav__links">
-          <a href="#about">About</a>
+          <button
+            ref={aboutTrigger}
+            className="nav__about"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="about-dialog"
+            onClick={() => aboutDialog.current?.showModal()}
+          >
+            About
+          </button>
           <a href="#hardware">Hardware</a>
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             GitHub
@@ -52,6 +71,14 @@ export default function App() {
                 <dd>{value}</dd>
               </div>
             ))}
+            <div className="specs__row">
+              <dt>Badge details</dt>
+              <dd>
+                <a href={BADGE_URL} target="_blank" rel="noreferrer">
+                  Learn more about the badge ↗
+                </a>
+              </dd>
+            </div>
           </dl>
 
           <a className="source-link" href={REPO_URL} target="_blank" rel="noreferrer">
@@ -103,6 +130,45 @@ export default function App() {
           </p>
         </section>
       </main>
+
+      <dialog
+        ref={aboutDialog}
+        id="about-dialog"
+        className="about-dialog"
+        aria-labelledby="about-title"
+        aria-describedby="about-origin"
+        onClose={() => aboutTrigger.current?.focus({ preventScroll: true })}
+      >
+        <div className="about-dialog__header">
+          <div>
+            <p className="eyebrow">The origin story</p>
+            <h2 id="about-title">A badge. But can it run Doom?</h2>
+          </div>
+          <button type="button" className="btn" autoFocus onClick={() => aboutDialog.current?.close()}>
+            Close
+          </button>
+        </div>
+        <p id="about-origin" className="about-dialog__origin">
+          Someone nerd-sniped me into building Doom on a GitHub badge.
+        </p>
+        <figure className="tweet-card">
+          <a href={TWEET_URL} target="_blank" rel="noreferrer">
+            <img
+              src={`${import.meta.env.BASE_URL}images/martinwoodward-doom-tweet.png`}
+              width="568"
+              height="615"
+              alt="Martin Woodward (@martinwoodward), October 30, 2025: offering a free ticket to the next GitHub Universe to the first person to share a UF2 with playable Doom for the GitHub Universe 2025 badge, with a photo of the badge."
+            />
+          </a>
+          <figcaption>
+            <span>Martin Woodward · October 30, 2025</span>
+            <a href={TWEET_URL} target="_blank" rel="noreferrer">View original post on X ↗</a>
+          </figcaption>
+        </figure>
+        <a className="source-link" href={BADGE_URL} target="_blank" rel="noreferrer">
+          Learn more about the badge <span aria-hidden="true">↗</span>
+        </a>
+      </dialog>
 
       <footer className="footer">
         <span>H4X0R3D BADGE · Interactive hardware showcase</span>

@@ -1,0 +1,228 @@
+- generic [ref=e2]:
+  - link "X" [ref=e5] [cursor=pointer]:
+    - /url: /
+  - generic [ref=e8]:
+    - main [ref=e9]:
+      - generic [ref=e11]:
+        - button "Back" [ref=e13] [cursor=pointer]
+        - heading "Post" [level=2] [ref=e18]
+      - 'heading "Martin Woodward on X: \"I will personally give a free ticket to the next GitHub Universe to the first person to share a UF2 with a playable version of Doom for the GitHub Universe 2025 badge\"" [level=1] [ref=e19]'
+      - status
+      - generic [ref=e22]:
+        - list [ref=e23]:
+          - listitem [ref=e24]:
+            - article [ref=e26]:
+              - generic [ref=e27]:
+                - generic [ref=e28]:
+                  - generic [ref=e29]:
+                    - link [ref=e32] [cursor=pointer]:
+                      - /url: /martinwoodward
+                      - img "@martinwoodward" [ref=e34]
+                    - generic [ref=e36]:
+                      - generic [ref=e37]:
+                        - generic [ref=e38]:
+                          - link "Martin Woodward" [ref=e39] [cursor=pointer]:
+                            - /url: /martinwoodward
+                          - generic [ref=e41]:
+                            - button "Verified account" [ref=e42] [cursor=pointer]
+                            - link "GitHub" [ref=e45] [cursor=pointer]:
+                              - /url: /github
+                              - img "GitHub" [ref=e46]
+                        - link "@martinwoodward" [ref=e48] [cursor=pointer]:
+                          - /url: /martinwoodward
+                      - button "More" [ref=e51] [cursor=pointer]
+                  - generic [ref=e55]: I will personally give a free ticket to the next GitHub Universe to the first person to share a UF2 with a playable version of Doom for the GitHub Universe 2025 badge
+                  - link "View media" [ref=e61] [cursor=pointer]:
+                    - /url: /martinwoodward/status/1983906491292590455/photo/1
+                  - generic [ref=e62]:
+                    - link "7:39 AM · Oct 30, 2025" [ref=e64] [cursor=pointer]:
+                      - /url: /martinwoodward/status/1983906491292590455
+                    - generic [aria-hidden] [ref=e65]: ·
+                    - link "28.1K Views" [ref=e66] [cursor=pointer]:
+                      - /url: /martinwoodward/status/1983906491292590455
+                      - generic [ref=e67]: 28.1K
+                      - generic [ref=e68]: Views
+                - generic [ref=e70]:
+                  - link "Reply" [ref=e72] [cursor=pointer]:
+                    - /url: /compose/post?in_reply_to=1983906491292590455
+                    - generic [ref=e73]: "12"
+                  - button "Repost" [ref=e80] [cursor=pointer]:
+                    - generic [ref=e81]: "10"
+                  - button "Like" [ref=e88] [cursor=pointer]:
+                    - generic [ref=e89]: "178"
+                  - generic [ref=e95]:
+                    - button "Bookmark" [ref=e98] [cursor=pointer]:
+                      - generic [ref=e99]: "19"
+                    - button "Share" [ref=e105] [cursor=pointer]
+          - listitem [ref=e109]:
+            - link [ref=e111] [cursor=pointer]:
+              - article [ref=e112]:
+                - generic [ref=e113]:
+                  - link [ref=e116]:
+                    - /url: /burkeholland
+                    - img "@burkeholland" [ref=e118]
+                  - generic [ref=e119]:
+                    - generic [ref=e120]:
+                      - generic [ref=e121]:
+                        - generic [ref=e122]:
+                          - generic [ref=e123]:
+                            - generic [ref=e124]:
+                              - link "Burke Holland" [ref=e125]:
+                                - /url: /burkeholland
+                              - button "Verified account" [ref=e128]
+                            - link "@burkeholland" [ref=e132]:
+                              - /url: /burkeholland
+                          - generic [ref=e134]:
+                            - text: ·
+                            - link "Oct 30, 2025" [ref=e135]:
+                              - /url: /burkeholland/status/1983933218723139894
+                        - button "More" [ref=e137]
+                      - generic [ref=e141]:
+                        - text: The
+                        - link "@github" [ref=e143]:
+                          - /url: /github
+                        - text: badge game has officially transcended to the next plane
+                    - generic [ref=e144]:
+                      - link "Reply" [ref=e146]:
+                        - /url: /compose/post?in_reply_to=1983933218723139894
+                      - button "Repost" [ref=e151]
+                      - button "Like" [ref=e156]:
+                        - generic [ref=e157]: "6"
+                      - button "View count" [ref=e164]:
+                        - generic [ref=e165]: "818"
+                      - generic [ref=e171]:
+                        - button "Bookmark" [ref=e174]
+                        - button "Share" [ref=e178]
+          - listitem [ref=e182]:
+            - link [ref=e184] [cursor=pointer]:
+              - article [ref=e185]:
+                - generic [ref=e186]:
+                  - link [ref=e189]:
+                    - /url: /bluesign
+                    - img "@bluesign" [ref=e191]
+                  - generic [ref=e192]:
+                    - generic [ref=e193]:
+                      - generic [ref=e194]:
+                        - generic [ref=e195]:
+                          - generic [ref=e196]:
+                            - link "Deniz Mert Edincik" [ref=e198]:
+                              - /url: /bluesign
+                            - link "@bluesign" [ref=e201]:
+                              - /url: /bluesign
+                          - generic [ref=e203]:
+                            - text: ·
+                            - link "Oct 30, 2025" [ref=e204]:
+                              - /url: /bluesign/status/1983994890871828622
+                        - button "More" [ref=e206]
+                      - generic [ref=e210]: "For anyone :"
+                    - generic [ref=e213]:
+                      - 'link "GitHub - kilograham/rp2040-doom: Fully-featured Doom port for the Raspberry Pi RP2040 microcontro..." [ref=e214]':
+                        - /url: https://t.co/f3QS0pVeVa
+                      - link "From github.com" [ref=e219]:
+                        - /url: https://t.co/f3QS0pVeVa
+                    - generic [ref=e221]:
+                      - link "Reply" [ref=e223]:
+                        - /url: /compose/post?in_reply_to=1983994890871828622
+                        - generic [ref=e224]: "1"
+                      - button "Repost" [ref=e231]
+                      - button "Like" [ref=e236]:
+                        - generic [ref=e237]: "6"
+                      - button "View count" [ref=e244]:
+                        - generic [ref=e245]: "693"
+                      - generic [ref=e251]:
+                        - button "Bookmark" [ref=e254]
+                        - button "Share" [ref=e258]
+          - listitem [ref=e262]:
+            - link [ref=e264] [cursor=pointer]:
+              - article [ref=e265]:
+                - generic [ref=e266]:
+                  - link [ref=e269]:
+                    - /url: /jbjonesjr
+                    - img "@jbjonesjr" [ref=e271]
+                  - generic [ref=e272]:
+                    - generic [ref=e273]:
+                      - generic [ref=e274]:
+                        - generic [ref=e275]:
+                          - generic [ref=e276]:
+                            - link "Jamie Jones" [ref=e278]:
+                              - /url: /jbjonesjr
+                            - link "@jbjonesjr" [ref=e281]:
+                              - /url: /jbjonesjr
+                          - generic [ref=e283]:
+                            - text: ·
+                            - link "Oct 30, 2025" [ref=e284]:
+                              - /url: /jbjonesjr/status/1983908813003747434
+                        - button "More" [ref=e286]
+                      - generic [ref=e290]: Make the Furby play doom, or it doesn't matter....
+                    - generic [ref=e291]:
+                      - link "Reply" [ref=e293]:
+                        - /url: /compose/post?in_reply_to=1983908813003747434
+                      - button "Repost" [ref=e298]
+                      - button "Like" [ref=e303]:
+                        - generic [ref=e304]: "5"
+                      - button "View count" [ref=e311]:
+                        - generic [ref=e312]: "680"
+                      - generic [ref=e318]:
+                        - button "Bookmark" [ref=e321]
+                        - button "Share" [ref=e325]
+        - generic [aria-hidden] [ref=e329]:
+          - status [ref=e331]
+          - status [ref=e361]
+    - complementary [ref=e390]:
+      - generic [ref=e392]:
+        - generic [ref=e393]:
+          - heading "Log in or sign up for X" [level=2] [ref=e395]
+          - generic [ref=e396]:
+            - paragraph [ref=e397]: See what’s happening and join the conversation
+            - generic [ref=e398]:
+              - link "Continue with phone" [ref=e399] [cursor=pointer]:
+                - /url: /i/jf/onboarding/web?mode=signup&redirect_after_login=%2Fmartinwoodward%2Fstatus%2F1983906491292590455
+              - button "Continue with Apple" [disabled] [ref=e404]
+              - button "Continue with Google" [disabled] [ref=e409]
+            - generic [ref=e417]: or
+            - link "Log in with username or email" [ref=e420] [cursor=pointer]:
+              - /url: /i/jf/onboarding/web?mode=login&redirect_after_login=%2Fmartinwoodward%2Fstatus%2F1983906491292590455
+        - generic [ref=e425]:
+          - heading "Relevant people" [level=2] [ref=e427]
+          - generic [ref=e429]:
+            - link "Martin Woodward" [ref=e430] [cursor=pointer]:
+              - /url: /martinwoodward
+              - img "Avatar" [ref=e432]
+            - generic [ref=e433]:
+              - generic [ref=e434]:
+                - link "Martin Woodward @martinwoodward" [ref=e435] [cursor=pointer]:
+                  - /url: /martinwoodward
+                  - generic [ref=e436]: Martin Woodward
+                  - generic [ref=e437]: "@martinwoodward"
+                - link "Follow" [ref=e438] [cursor=pointer]:
+                  - /url: /i/jf/onboarding/web?mode=login&redirect_after_login=%2Fmartinwoodward
+              - generic [ref=e439]: VP of DevRel for @GitHub. Previously Executive Director @dotnetfdn and original creator of the @Microsoft org on @GitHub (he/him)
+        - status "Loading" [ref=e440]:
+          - heading "Trending now" [level=2] [ref=e441]
+        - navigation "Footer" [ref=e474]:
+          - generic [ref=e475]:
+            - link "Terms" [ref=e476] [cursor=pointer]:
+              - /url: https://x.com/tos
+            - generic [aria-hidden] [ref=e477]: ·
+          - generic [ref=e478]:
+            - link "Privacy" [ref=e479] [cursor=pointer]:
+              - /url: https://x.com/privacy
+            - generic [aria-hidden] [ref=e480]: ·
+          - generic [ref=e481]:
+            - link "Cookies" [ref=e482] [cursor=pointer]:
+              - /url: https://support.x.com/articles/20170514
+            - generic [aria-hidden] [ref=e483]: ·
+          - generic [ref=e484]:
+            - link "Accessibility" [ref=e485] [cursor=pointer]:
+              - /url: https://help.x.com/resources/accessibility
+            - generic [aria-hidden] [ref=e486]: ·
+          - generic [ref=e487]:
+            - link "US TIDA" [ref=e488] [cursor=pointer]:
+              - /url: https://help.x.com/en/rules-and-policies/us-tida
+            - generic [aria-hidden] [ref=e489]: ·
+          - generic [ref=e490]:
+            - link "Ads Info" [ref=e491] [cursor=pointer]:
+              - /url: https://business.x.com/en/help/troubleshooting/how-twitter-ads-work.html?ref=web-twc-ao-gbl-adsinfo&utm_source=twc&utm_medium=web&utm_campaign=ao&utm_content=adsinfo
+            - generic [aria-hidden] [ref=e492]: ·
+          - button "More" [ref=e493] [cursor=pointer]
+          - generic [ref=e496]: © 2026 X Corp.

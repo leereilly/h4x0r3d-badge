@@ -88,6 +88,9 @@ a {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--mono);
   font-weight: 600;
   letter-spacing: 0.26em;
@@ -96,21 +99,130 @@ a {
   color: var(--ink);
 }
 
+.wordmark__icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
 .nav__links {
   display: flex;
   align-items: center;
   gap: clamp(14px, 2.4vw, 30px);
 }
 
-.nav__links a {
+.nav__links a,
+.nav__about {
   font-size: 13.5px;
   color: var(--ink-2);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-.nav__links a:hover {
+.nav__about {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nav__links a:hover,
+.nav__about:hover {
   color: var(--ink);
+}
+
+.nav__about:focus-visible,
+.wordmark:focus-visible,
+.about-dialog a:focus-visible,
+.specs a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* ---------- about dialog ---------- */
+.about-dialog {
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: clamp(20px, 4vw, 32px);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.about-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.about-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.about-dialog__header .btn {
+  flex-shrink: 0;
+}
+
+.about-dialog h2 {
+  margin: 10px 0 0;
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.about-dialog__origin {
+  margin: 22px 0;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.tweet-card {
+  margin: 0 0 24px;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.tweet-card > a {
+  display: block;
+  border-radius: 6px;
+}
+
+.tweet-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.tweet-card figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 4px 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.tweet-card figcaption a,
+.specs a {
+  text-underline-offset: 3px;
+}
+
+.tweet-card figcaption a:hover,
+.specs a:hover {
+  color: var(--accent);
 }
 
 /* ---------- layout ---------- */
@@ -487,8 +599,20 @@ a {
 }
 
 @media (max-width: 560px) {
+  .wordmark {
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .wordmark__icon {
+    width: 22px;
+    height: 22px;
+  }
+
   .nav__links {
-    gap: 14px;
+    gap: 10px;
   }
 
   .nav__links a {

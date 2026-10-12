@@ -57,6 +57,18 @@ gesture and **HTTPS or localhost** for the local OPL AudioWorklet.
 
 ## Deployment and local assets
 
+The header's **About** button opens the origin story in a keyboard-accessible
+dialog (Close or Escape returns focus to About), including on mobile. About and
+the specifications link to [the badge documentation](https://badger.github.io/).
+`public/images/martinwoodward-doom-tweet.png` is an unmodified browser screenshot
+of [Martin Woodward's public challenge](https://x.com/martinwoodward/status/1983906491292590455),
+captured from the original X post on October 12, 2026 (UTC). It includes the post
+text, author, badge photo and October 30, 2025 timestamp; the dialog links to the
+original. The screenshot is served locally using Vite's deployment base.
+Run `scripts/validate-about-browser.js` with Playwright's `browser_run_code` against
+the preview on port 4173 to check desktop/mobile layouts, both themes, screenshot
+loading, focus trapping/restoration and isolation from DOOM keyboard input.
+
 Vite's relative base supports subdirectory deployment. Publish the **whole**
 `dist/`, including `doom/`, not just the JS bundle. Runtime fetches are same-origin:
 `DOOM1.WAD`, `wasmdoom.wasm`, `wasmdoom.music.wasm`, the worklet and original model.
